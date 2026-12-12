@@ -1,6 +1,7 @@
 name: Deploy to Reg.ru via FTP
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
