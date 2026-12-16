@@ -29,6 +29,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { OrderSuccessModal } from '@/components/order-success-modal';
 import { createOrder } from '@/lib/api-client';
+import {
+    FIVE_PERCENT_THRESHOLD,
+    GIFT_THRESHOLD,
+    TEN_PERCENT_THRESHOLD,
+    getOrderPromotion,
+} from '@/lib/order-promotion';
 
 const orderSchema = z
     .object({
@@ -63,11 +69,6 @@ const orderSchema = z
     )
 
 type OrderFormData = z.infer<typeof orderSchema>;
-
-// Пороги для скидок
-const DISCOUNT_THRESHOLD_1 = 40000; // 5% discount + подарок
-const DISCOUNT_THRESHOLD_2 = 60000; // 10% discount + подарок
-const GIFT_THRESHOLD = 10000; // подарок от 10000
 
 export default function CartPageClient() {
     const { items, updateQuantity, removeItem, clearCart, getTotalPrice, isInitialized } =
@@ -108,24 +109,8 @@ export default function CartPageClient() {
     const deliveryMethod = watch('deliveryMethod');
     const professionalLaunch = watch('professionalLaunch');
 
-    // Рассчитываем скидку
     const subtotal = getTotalPrice();
-    let discount = 0;
-    let discountPercent = 0;
-    let hasGift = false;
-
-    if (subtotal >= DISCOUNT_THRESHOLD_2) {
-        discountPercent = 10;
-        discount = Math.round(subtotal * 0.1);
-        hasGift = true;
-    } else if (subtotal >= DISCOUNT_THRESHOLD_1) {
-        discountPercent = 5;
-        discount = Math.round(subtotal * 0.05);
-        hasGift = true;
-    } else if (subtotal >= GIFT_THRESHOLD) {
-        hasGift = true;
-    }
-
+    const { discountPercent, discount, hasGift } = getOrderPromotion(subtotal);
     const deliveryCost = deliveryResult?.cost || 0;
     const total = subtotal - discount + deliveryCost;
 
@@ -517,7 +502,7 @@ export default function CartPageClient() {
                                     </div>
                                 )}
 
-                                {subtotal >= GIFT_THRESHOLD && subtotal < DISCOUNT_THRESHOLD_1 && (
+                                {subtotal >= GIFT_THRESHOLD && subtotal < FIVE_PERCENT_THRESHOLD && (
                                     <div className="rounded-lg bg-blue-50 p-2.5 sm:p-3">
                                         <div className="mb-2">
                                             <div className="flex items-center justify-between mb-1 flex-wrap gap-1">
@@ -525,23 +510,23 @@ export default function CartPageClient() {
                                                     До скидки 5%:
                                                 </span>
                                                 <span className="text-xs sm:text-sm font-semibold text-blue-800">
-                                                    {Math.max(0, DISCOUNT_THRESHOLD_1 - subtotal).toLocaleString('ru-RU')} ₽
+                                                    {Math.max(0, FIVE_PERCENT_THRESHOLD - subtotal).toLocaleString('ru-RU')} ₽
                                                 </span>
                                             </div>
                                             <div className="w-full bg-blue-200 rounded-full h-2">
                                                 <div
                                                     className="bg-blue-500 h-2 rounded-full transition-all duration-300"
-                                                    style={{ width: `${Math.min(100, ((subtotal - GIFT_THRESHOLD) / (DISCOUNT_THRESHOLD_1 - GIFT_THRESHOLD)) * 100)}%` }}
+                                                    style={{ width: `${Math.min(100, ((subtotal - GIFT_THRESHOLD) / (FIVE_PERCENT_THRESHOLD - GIFT_THRESHOLD)) * 100)}%` }}
                                                 ></div>
                                             </div>
                                             <div className="text-[10px] sm:text-xs text-blue-700 mt-1">
-                                                Вы набрали {subtotal.toLocaleString('ru-RU')} ₽ из {DISCOUNT_THRESHOLD_1.toLocaleString('ru-RU')} ₽
+                                                Вы набрали {subtotal.toLocaleString('ru-RU')} ₽ из {FIVE_PERCENT_THRESHOLD.toLocaleString('ru-RU')} ₽
                                             </div>
                                         </div>
                                     </div>
                                 )}
 
-                                {subtotal >= DISCOUNT_THRESHOLD_1 && subtotal < DISCOUNT_THRESHOLD_2 && (
+                                {subtotal >= FIVE_PERCENT_THRESHOLD && subtotal < TEN_PERCENT_THRESHOLD && (
                                     <div className="rounded-lg bg-green-50 p-2.5 sm:p-3">
                                         <div className="mb-2">
                                             <div className="flex items-center justify-between mb-1 flex-wrap gap-1">
@@ -549,17 +534,17 @@ export default function CartPageClient() {
                                                     До скидки 10%:
                                                 </span>
                                                 <span className="text-xs sm:text-sm font-semibold text-green-800">
-                                                    {Math.max(0, DISCOUNT_THRESHOLD_2 - subtotal).toLocaleString('ru-RU')} ₽
+                                                    {Math.max(0, TEN_PERCENT_THRESHOLD - subtotal).toLocaleString('ru-RU')} ₽
                                                 </span>
                                             </div>
                                             <div className="w-full bg-green-200 rounded-full h-2">
                                                 <div
                                                     className="bg-green-500 h-2 rounded-full transition-all duration-300"
-                                                    style={{ width: `${Math.min(100, ((subtotal - DISCOUNT_THRESHOLD_1) / (DISCOUNT_THRESHOLD_2 - DISCOUNT_THRESHOLD_1)) * 100)}%` }}
+                                                    style={{ width: `${Math.min(100, ((subtotal - FIVE_PERCENT_THRESHOLD) / (TEN_PERCENT_THRESHOLD - FIVE_PERCENT_THRESHOLD)) * 100)}%` }}
                                                 ></div>
                                             </div>
                                             <div className="text-[10px] sm:text-xs text-green-700 mt-1">
-                                                Вы набрали {subtotal.toLocaleString('ru-RU')} ₽ из {DISCOUNT_THRESHOLD_2.toLocaleString('ru-RU')} ₽
+                                                Вы набрали {subtotal.toLocaleString('ru-RU')} ₽ из {TEN_PERCENT_THRESHOLD.toLocaleString('ru-RU')} ₽
                                             </div>
                                         </div>
                                     </div>

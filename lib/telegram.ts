@@ -1,3 +1,5 @@
+import { getOrderPromotion } from '@/lib/order-promotion';
+
 interface TelegramConsultationNotification {
   consultationId: string;
   name: string;
@@ -131,18 +133,12 @@ export async function sendTelegramNotification(order: TelegramNotification) {
     ? `\n🚗 Расстояние от МКАД: ${order.distanceFromMKAD} км`
     : '';
 
-  // Определяем тип скидки/подарка
+  const { hasGift, discountPercent } = getOrderPromotion(order.subtotalAmount ?? 0);
   let discountInfo = '';
-  if (order.subtotalAmount) {
-    const subtotal = order.subtotalAmount;
-
-    if (subtotal >= 60000) {
-      discountInfo = `\n🎁 *Бонусы:* 10% скидка + подарок включены`;
-    } else if (subtotal >= 40000) {
-      discountInfo = `\n🎁 *Бонусы:* 5% скидка + подарок включены`;
-    } else if (subtotal >= 10000) {
-      discountInfo = `\n🎁 *Бонусы:* подарок включен`;
-    }
+  if (discountPercent > 0) {
+    discountInfo = `\n🎁 *Бонусы:* ${discountPercent}% скидка + подарок включены`;
+  } else if (hasGift) {
+    discountInfo = `\n🎁 *Бонусы:* подарок включен`;
   }
 
   const message = `

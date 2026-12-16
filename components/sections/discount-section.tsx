@@ -1,5 +1,10 @@
 import { PartyPopper } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+    FIVE_PERCENT_THRESHOLD,
+    GIFT_THRESHOLD,
+    TEN_PERCENT_THRESHOLD,
+} from '@/lib/order-promotion';
 
 export function DiscountSection() {
     return (
@@ -25,7 +30,7 @@ export function DiscountSection() {
                                 </div>
                                 <div className="mb-1 text-lg font-semibold">подарок</div>
                                 <div className="text-sm text-white/90">
-                                    при заказе от 10 000 ₽
+                                    при заказе от {GIFT_THRESHOLD.toLocaleString('ru-RU')} ₽
                                 </div>
                             </CardContent>
                         </Card>
@@ -36,7 +41,7 @@ export function DiscountSection() {
                                 </div>
                                 <div className="mb-1 text-lg font-semibold">скидка + подарок</div>
                                 <div className="text-sm text-white/90">
-                                    при заказе от 40 000 ₽
+                                    при заказе от {FIVE_PERCENT_THRESHOLD.toLocaleString('ru-RU')} ₽
                                 </div>
                             </CardContent>
                         </Card>
@@ -47,7 +52,7 @@ export function DiscountSection() {
                                 </div>
                                 <div className="mb-1 text-lg font-semibold">скидка + подарок</div>
                                 <div className="text-sm text-white/90">
-                                    при заказе от 60 000 ₽
+                                    при заказе от {TEN_PERCENT_THRESHOLD.toLocaleString('ru-RU')} ₽
                                 </div>
                             </CardContent>
                         </Card>

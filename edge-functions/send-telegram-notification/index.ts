@@ -49,12 +49,12 @@ serve(async (req) => {
 
       // Определяем тип скидки/подарка
       let discountInfo = ''
-      const subtotal = order.total_amount - order.discount_amount
-      if (subtotal >= 60000) {
+      const subtotal = order.total_amount + (order.discount_amount ?? 0) - (order.delivery_cost ?? 0)
+      if (subtotal >= 105_000) {
         discountInfo = `\n🎁 *Бонусы:* 10% скидка + подарок включены`
-      } else if (subtotal >= 40000) {
+      } else if (subtotal >= 80_000) {
         discountInfo = `\n🎁 *Бонусы:* 5% скидка + подарок включены`
-      } else if (subtotal >= 10000) {
+      } else if (subtotal >= 40_000) {
         discountInfo = `\n🎁 *Бонусы:* подарок включен`
       }
 

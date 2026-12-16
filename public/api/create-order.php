@@ -123,22 +123,22 @@ function build_order_message($o, $orderId, $items)
 
     $dist = !empty($o['distance_from_mkad']) ? "\n🚗 Расстояние от МКАД: " . h($o['distance_from_mkad']) . ' км' : '';
 
-    $discountInfo = '';
-    $subtotal = (int) (isset($o['total_amount']) ? $o['total_amount'] : 0)
-        - (int) (isset($o['discount_amount']) ? $o['discount_amount'] : 0);
-    if ($subtotal >= 60000) {
-        $discountInfo = "\n🎁 <b>Бонусы:</b> 10% скидка + подарок включены";
-    } elseif ($subtotal >= 40000) {
-        $discountInfo = "\n🎁 <b>Бонусы:</b> 5% скидка + подарок включены";
-    } elseif ($subtotal >= 10000) {
-        $discountInfo = "\n🎁 <b>Бонусы:</b> подарок включен";
-    }
-
     $lines = [];
+    $subtotal = 0;
     foreach ($items as $it) {
+        $subtotal += $it['quantity'] * $it['price'];
         $lines[] = '• ' . h($it['name']) . ' - ' . $it['quantity'] . ' шт. × ' . rub($it['price']) . ' ₽';
     }
     $itemsText = implode("\n", $lines);
+
+    $discountInfo = '';
+    if ($subtotal >= 105000) {
+        $discountInfo = "\n🎁 <b>Бонусы:</b> 10% скидка + подарок включены";
+    } elseif ($subtotal >= 80000) {
+        $discountInfo = "\n🎁 <b>Бонусы:</b> 5% скидка + подарок включены";
+    } elseif ($subtotal >= 40000) {
+        $discountInfo = "\n🎁 <b>Бонусы:</b> подарок включен";
+    }
 
     $time = (new DateTime('now', new DateTimeZone('Europe/Moscow')))->format('d.m.Y, H:i:s');
 
