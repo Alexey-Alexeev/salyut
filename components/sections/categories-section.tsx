@@ -21,7 +21,9 @@ export function CategoriesSection({ categories }: CategoriesSectionProps) {
             </div>
 
             <div className={`grid gap-4 md:gap-6 ${
-                categories.length === 7
+                categories.length === 2
+                    ? 'mx-auto max-w-2xl grid-cols-2'
+                    : categories.length === 7
                     ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 xl:justify-center'
                     : categories.length === 4
                     ? 'grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 xl:justify-center'

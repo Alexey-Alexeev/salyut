@@ -56,13 +56,17 @@ export const CATEGORY_PRICES = {
 // Валидность цен
 export const PRICE_VALID_UNTIL = "2026-12-31";
 
-// Список slug'ов категорий, которые нужно скрыть (категории без товаров в БД)
+// Список slug'ов категорий, которые нужно скрыть с витрины
 // Используем lowercase для сравнения, поэтому регистр не важен
 export const HIDDEN_CATEGORY_SLUGS = [
   'rockets',       // Ракеты
   'fountains',     // Фонтаны
   'sparklers',     // Бенгальские огни (старый slug)
   'bengal-lights', // Бенгальские огни (новый slug - будет работать с Bengal-lights, bengal-lights, etc)
+  // Временно скрытые категории.
+  'roman-candles',
+  'petards',
+  'firecrackers',  // Петарды (старый slug)
 ].map(slug => slug.toLowerCase());
 
 /**

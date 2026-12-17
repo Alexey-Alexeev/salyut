@@ -143,6 +143,8 @@ export async function Footer() {
               {(categoriesData.length > 0
                 ? categoriesData
                 : filterVisibleCategories([
+                  { slug: 'Fireworks', name: 'Салюты' },
+                  { slug: 'Fan-salutes', name: 'Веерные салюты' },
                   { slug: 'firecrackers', name: 'Петарды' },
                   { slug: 'rockets', name: 'Ракеты' },
                   { slug: 'fountains', name: 'Фонтаны' },
