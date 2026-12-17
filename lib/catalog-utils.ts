@@ -88,6 +88,13 @@ export function buildApiParams(
         params.set('maxShots', filters.shotsTo);
     }
 
+    if (filters.caliberFrom) {
+        params.set('minCaliber', filters.caliberFrom);
+    }
+    if (filters.caliberTo) {
+        params.set('maxCaliber', filters.caliberTo);
+    }
+
     if (filters.eventType) {
         params.set('eventType', filters.eventType);
     }

@@ -4,6 +4,7 @@ import { Filter } from 'lucide-react';
 import { CategoryFilter } from './category-filter';
 import { PriceRangeFilter } from './price-range-filter';
 import { ShotsRangeFilter } from './shots-range-filter';
+import { CaliberRangeFilter } from './caliber-range-filter';
 import { EventTypeFilter } from './event-type-filter';
 import { type EventType } from '@/lib/schema-constants';
 
@@ -24,6 +25,9 @@ interface CatalogDesktopFiltersProps {
     shotsTo: string;
     minShots: number;
     maxShots: number;
+    caliberFrom: string;
+    caliberTo: string;
+    onCaliberChange: (from: string, to: string) => void;
     onCategoryChange: (categorySlug: string, checked: boolean) => void;
     onPriceChange: (from: string, to: string) => void;
     onPriceFromChange?: (value: string) => void;
@@ -46,6 +50,9 @@ export function CatalogDesktopFilters({
     shotsTo,
     minShots,
     maxShots,
+    caliberFrom,
+    caliberTo,
+    onCaliberChange,
     onCategoryChange,
     onPriceChange,
     onPriceFromChange,
@@ -86,6 +93,12 @@ export function CatalogDesktopFilters({
                             onShotsChange={onShotsChange}
                             onShotsFromChange={onShotsFromChange}
                             onShotsToChange={onShotsToChange}
+                        />
+
+                        <CaliberRangeFilter
+                            caliberFrom={caliberFrom}
+                            caliberTo={caliberTo}
+                            onCaliberChange={onCaliberChange}
                         />
 
                         <PriceRangeFilter

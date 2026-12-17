@@ -10,6 +10,8 @@ export interface FilterState {
     shotsTo: string;
     shotsMin: number;
     shotsMax: number;
+    caliberFrom: string;
+    caliberTo: string;
     search: string;
     eventType: 'wedding' | 'birthday' | 'new_year' | null;
 }
@@ -119,6 +121,8 @@ function filtersReducer(state: FilterState, action: FilterAction): FilterState {
                 priceTo: '',
                 shotsFrom: '',
                 shotsTo: '',
+                caliberFrom: '',
+                caliberTo: '',
                 search: '',
                 eventType: null,
             };
@@ -184,6 +188,10 @@ export function useCatalogFilters({ initialState }: UseCatalogFiltersProps) {
         dispatch({ type: 'CLEAR_SHOTS' });
     }, []);
 
+    const setCaliber = useCallback((from: string, to: string) => {
+        dispatch({ type: 'SET_FILTERS', payload: { caliberFrom: from, caliberTo: to } });
+    }, []);
+
     const setSearch = useCallback((search: string) => {
         dispatch({ type: 'SET_SEARCH', payload: search });
     }, []);
@@ -234,6 +242,7 @@ export function useCatalogFilters({ initialState }: UseCatalogFiltersProps) {
         setShotsFrom,
         setShotsTo,
         clearShots,
+        setCaliber,
         setSearch,
         clearSearch,
         setEventType,

@@ -18,6 +18,7 @@ interface UseCatalogFilterHandlersProps {
     clearPrice: () => void;
     setShots: (from: string, to: string) => void;
     clearShots: () => void;
+    setCaliber: (from: string, to: string) => void;
     setSearch: (search: string) => void;
     clearSearch: () => void;
     setEventType: (eventType: 'wedding' | 'birthday' | 'new_year' | null) => void;
@@ -53,6 +54,7 @@ export function useCatalogFilterHandlers({
     clearPrice,
     setShots,
     clearShots,
+    setCaliber,
     setSearch,
     clearSearch,
     setEventType,
@@ -167,6 +169,16 @@ export function useCatalogFilterHandlers({
             shotsTimeoutRef.current = null;
         }
     }, [resetPage, filters, sortBy, updateURL, clearShots, setShotsFromValue, setShotsToValue]);
+
+    const handleCaliberChange = useCallback((from: string, to: string) => {
+        resetPage();
+        setCaliber(from, to);
+        updateURL({ ...filters, caliberFrom: from, caliberTo: to }, sortBy);
+    }, [resetPage, filters, sortBy, updateURL, setCaliber]);
+
+    const handleClearCaliber = useCallback(() => {
+        handleCaliberChange('', '');
+    }, [handleCaliberChange]);
 
     // Обработчик изменения типа события
     const handleEventTypeChange = useCallback(
@@ -356,6 +368,8 @@ export function useCatalogFilterHandlers({
             priceTo: '',
             shotsFrom: '',
             shotsTo: '',
+            caliberFrom: '',
+            caliberTo: '',
             search: '',
             eventType: null,
         };
@@ -382,6 +396,8 @@ export function useCatalogFilterHandlers({
         handleClearPrice,
         handleShotsChange,
         handleClearShots,
+        handleCaliberChange,
+        handleClearCaliber,
         handleEventTypeChange,
         handleClearEventType,
         handleSortChange,

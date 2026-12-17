@@ -26,6 +26,7 @@ import { Category, Product, InitialData, CatalogClientProps } from '@/types/cata
 import { calculateShotsStats, isPetard } from '@/lib/catalog-utils';
 import { generateCatalogStructuredData } from '@/lib/catalog-structured-data';
 import { prepareEmptyStateProducts } from '@/lib/catalog-empty-state-utils';
+import { matchesCaliberFilter, parseCaliberBound } from '@/lib/caliber-filter';
 
 export function CatalogClient({ initialData, searchParams }: CatalogClientProps) {
     // Основное состояние - инициализируем из server data
@@ -45,6 +46,7 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
         clearPrice,
         setShots,
         clearShots,
+        setCaliber,
         setSearch,
         clearSearch,
         setEventType,
@@ -65,6 +67,8 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
             shotsTo: '',
             shotsMin: initialShotsStats.min,
             shotsMax: initialShotsStats.max,
+            caliberFrom: '',
+            caliberTo: '',
             search: '',
             eventType: null,
         },
@@ -175,6 +179,8 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
         handleClearPrice,
         handleShotsChange,
         handleClearShots,
+        handleCaliberChange,
+        handleClearCaliber,
         handleEventTypeChange,
         handleClearEventType,
         handleSortChange,
@@ -197,6 +203,7 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
         clearPrice,
         setShots,
         clearShots,
+        setCaliber,
         setSearch,
         clearSearch,
         setEventType,
@@ -221,6 +228,12 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
         handleClearAllFiltersFromHook();
         resetRequestState();
     }, [handleClearAllFiltersFromHook, resetRequestState]);
+
+    const minCaliber = parseCaliberBound(filters.caliberFrom);
+    const maxCaliber = parseCaliberBound(filters.caliberTo);
+    const hasCaliberFilter = minCaliber !== undefined || maxCaliber !== undefined;
+    const matchesSelectedCaliber = (product: Product) =>
+        matchesCaliberFilter(product.characteristics, minCaliber, maxCaliber);
 
     // Находим товар "Звиздец"
     const zvizdecProduct = allProducts.find(
@@ -328,6 +341,9 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
                     shotsTo={filters.shotsTo}
                     minShots={filters.shotsMin}
                     maxShots={filters.shotsMax}
+                    caliberFrom={filters.caliberFrom}
+                    caliberTo={filters.caliberTo}
+                    onCaliberChange={handleCaliberChange}
                     onCategoryChange={handleCategoryChange}
                     onPriceChange={handlePriceChange}
                     onPriceFromChange={handlePriceFromChange}
@@ -358,6 +374,9 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
                                 shotsTo={filters.shotsTo}
                                 minShots={filters.shotsMin}
                                 maxShots={filters.shotsMax}
+                                caliberFrom={filters.caliberFrom}
+                                caliberTo={filters.caliberTo}
+                                onCaliberChange={handleCaliberChange}
                                 onCategoryChange={handleCategoryChange}
                                 onPriceChange={handlePriceChange}
                                 onPriceFromChange={handlePriceFromChange}
@@ -410,11 +429,14 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
                         priceTo={filters.priceTo}
                         shotsFrom={filters.shotsFrom}
                         shotsTo={filters.shotsTo}
+                        caliberFrom={filters.caliberFrom}
+                        caliberTo={filters.caliberTo}
                         search={filters.search}
                         eventType={filters.eventType}
                         onRemoveCategory={handleRemoveCategory}
                         onClearPrice={handleClearPrice}
                         onClearShots={handleClearShots}
+                        onClearCaliber={handleClearCaliber}
                         onClearSearch={handleClearSearch}
                         onClearEventType={handleClearEventType}
                         onClearAll={handleClearAllFilters}
@@ -469,10 +491,11 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
                             onClearFilters={handleClearAllFilters}
                             similarProducts={prepareEmptyStateProducts(
                                 filters.search?.trim(),
-                                allProducts,
-                                popularProducts,
+                                allProducts.filter(matchesSelectedCaliber),
+                                popularProducts.filter(matchesSelectedCaliber),
                                 2
                             )}
+                            showLoadingSuggestions={!hasCaliberFilter}
                             searchQuery={filters.search?.trim() || undefined}
                         />
                     )}
