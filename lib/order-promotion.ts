@@ -1,5 +1,5 @@
 export const GIFT_THRESHOLD = 40_000;
-export const FIVE_PERCENT_THRESHOLD = 80_000;
+export const FIVE_PERCENT_THRESHOLD = 85_000;
 export const TEN_PERCENT_THRESHOLD = 105_000;
 
 export function getOrderPromotion(subtotal: number) {

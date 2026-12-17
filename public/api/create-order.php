@@ -134,7 +134,7 @@ function build_order_message($o, $orderId, $items)
     $discountInfo = '';
     if ($subtotal >= 105000) {
         $discountInfo = "\n🎁 <b>Бонусы:</b> 10% скидка + подарок включены";
-    } elseif ($subtotal >= 80000) {
+    } elseif ($subtotal >= 85000) {
         $discountInfo = "\n🎁 <b>Бонусы:</b> 5% скидка + подарок включены";
     } elseif ($subtotal >= 40000) {
         $discountInfo = "\n🎁 <b>Бонусы:</b> подарок включен";
