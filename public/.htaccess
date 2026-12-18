@@ -51,6 +51,12 @@ RewriteRule ^ index.html [L]
         Header set Cache-Control "public, immutable"
     </FilesMatch>
 
+    # Данные маршрутов и Service Worker должны соответствовать текущей сборке.
+    <FilesMatch "^(index\.txt|sw\.js)$">
+        ExpiresDefault "access plus 0 seconds"
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
     # По умолчанию — 1 час
     ExpiresDefault "access plus 1 hour"
 </IfModule>

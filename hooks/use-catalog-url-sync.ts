@@ -57,9 +57,6 @@ export function useCatalogUrlSync({
     const isUpdatingURLRef = useRef(false);
     const urlUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     
-    // Ref для таймаута инициализации
-    const initializationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
     // Функция для обновления URL с фильтрами
     const updateURL = useCallback((
         newFilters: Partial<FilterState>,
@@ -230,15 +227,7 @@ export function useCatalogUrlSync({
             // Устанавливаем флаг инициализации из URL
             isInitializingFromUrlRef.current = true;
 
-            // Очищаем предыдущий таймаут
-            if (initializationTimeoutRef.current) {
-                clearTimeout(initializationTimeoutRef.current);
-            }
-
-            // Устанавливаем флаг инициализации с задержкой
-            initializationTimeoutRef.current = setTimeout(() => {
-                onInitializingChange(true);
-            }, 100);
+            onInitializingChange(true);
 
             onFiltersChange(prev => ({
                 ...prev,

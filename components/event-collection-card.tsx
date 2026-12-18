@@ -42,6 +42,7 @@ export function EventCollectionCard({ eventType, productCount }: EventCollection
             try {
                 // Очищаем данные о прокрутке каталога, так как это не возврат из карточки товара
                 sessionStorage.removeItem('catalogScrollPosition');
+                sessionStorage.removeItem('catalogScrollReturnUrl');
                 sessionStorage.removeItem('catalogReturnUrl');
             } catch (error) {
                 // Игнорируем ошибки sessionStorage

@@ -76,7 +76,8 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
 
     // Состояние интерфейса
     const [sortBy, setSortBy] = useState('popular');
-    const [isInitializing, setIsInitializing] = useState(true);
+    // Первая страница уже передана сервером; флаг включается для параметров URL.
+    const [isInitializing, setIsInitializing] = useState(false);
     const [searchValue, setSearchValue] = useState('');
     const [priceFromValue, setPriceFromValue] = useState('');
     const [priceToValue, setPriceToValue] = useState('');
@@ -160,8 +161,7 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
     // Хук для восстановления позиции прокрутки
     const { isRestoringScroll, clearScrollPosition } = useCatalogScrollRestore({
         currentPage: pagination.page,
-        filteredProductsCount: filteredProducts.length,
-        isFiltering,
+        isLoading: isInitializing || isFiltering || isPaginationLoading,
         isUpdatingURLRef,
     });
 
@@ -287,7 +287,6 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
         setPagination,
         updateURL,
         clearScrollPosition,
-        setIsPaginationLoading,
     });
 
     // Логика загрузки товаров при смене страницы и загрузка всех товаров теперь находится в useCatalogProducts

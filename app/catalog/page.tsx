@@ -2,13 +2,7 @@ import { Suspense } from 'react';
 import { CatalogLoading } from '@/components/catalog/catalog-loading';
 import { getCategoriesData, getProductsData, getProductsStatsData } from '@/lib/catalog-server';
 import { Metadata } from 'next';
-import dynamicImport from 'next/dynamic';
-
-// Динамический импорт для уменьшения размера бандла
-const CatalogClient = dynamicImport(() => import('./catalog-client').then(mod => ({ default: mod.CatalogClient })), {
-  loading: () => <CatalogLoading />,
-  ssr: true
-});
+import { CatalogClient } from './catalog-client';
 
 // Кэшируем данные на уровне Next.js
 export const revalidate = 300; // 5 минут (соответствует серверному кэшу)

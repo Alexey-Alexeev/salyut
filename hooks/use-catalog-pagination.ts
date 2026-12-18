@@ -14,7 +14,6 @@ interface UseCatalogPaginationProps {
         addToHistory?: boolean
     ) => void;
     clearScrollPosition: () => void;
-    setIsPaginationLoading: (value: boolean) => void;
 }
 
 /**
@@ -28,10 +27,11 @@ export function useCatalogPagination({
     setPagination,
     updateURL,
     clearScrollPosition,
-    setIsPaginationLoading,
 }: UseCatalogPaginationProps) {
     const handlePageChange = useCallback(
         (page: number) => {
+            if (page === pagination.page) return;
+
             // Очищаем сохраненную позицию прокрутки при смене страницы через пагинацию
             clearScrollPosition();
 
@@ -42,11 +42,6 @@ export function useCatalogPagination({
 
             // Обновляем URL с параметром page и создаем запись в истории браузера
             updateURL(filters, sortBy, page, true);
-
-            // Показываем loader в мобильной версии вместо скролла
-            if (typeof window !== 'undefined' && window.innerWidth < 768) {
-                setIsPaginationLoading(true);
-            }
 
             // Плавный скролл наверх при смене страницы
             if (typeof window !== 'undefined') {
@@ -60,7 +55,7 @@ export function useCatalogPagination({
                 }, 50);
             }
         },
-        [filters, sortBy, updateURL, clearScrollPosition, setPagination, setIsPaginationLoading]
+        [filters, sortBy, pagination.page, updateURL, clearScrollPosition, setPagination]
     );
 
     return {

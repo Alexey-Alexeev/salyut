@@ -1,6 +1,6 @@
-const CACHE_NAME = 'salutgrad-v2';
-const STATIC_CACHE = 'salutgrad-static-v2';
-const DYNAMIC_CACHE = 'salutgrad-dynamic-v2';
+const CACHE_NAME = 'salutgrad-v3';
+const STATIC_CACHE = 'salutgrad-static-v3';
+const DYNAMIC_CACHE = 'salutgrad-dynamic-v3';
 
 // Настройка агрессивного обновления
 const FORCE_UPDATE_MODE = true; // true = принудительное обновление, false = обычное кэширование
@@ -20,6 +20,7 @@ const STATIC_URLS = [
 // Ресурсы, которые не должны кэшироваться
 const NO_CACHE_URLS = [
   '/version.json',
+  '/api/version',
 ];
 
 self.addEventListener('install', (event) => {
@@ -141,6 +142,15 @@ self.addEventListener('fetch', (event) => {
   const isScriptOrStyle = request.destination === 'script' || request.destination === 'style';
   if (isNextAsset || isScriptOrStyle) {
     return; // пусть браузер загрузит напрямую
+  }
+
+  // Данные маршрутов Next.js содержат ссылки на чанки конкретной сборки.
+  // После обновления страницы нельзя возвращать payload от старой сборки.
+  const isNextRouteData = request.headers.get('RSC') === '1' ||
+    url.searchParams.has('_rsc') || url.pathname.endsWith('/index.txt');
+  if (isNextRouteData) {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
   }
 
   // Пропускаем явно исключённые URL
