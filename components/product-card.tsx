@@ -129,7 +129,6 @@ export function ProductCard({ product, isFirst = false, isAboveFold = false, sho
   const searchParams = useSearchParams();
 
   const items = useCartStore(state => state.items);
-  const isInitialized = useCartStore(state => state.isInitialized);
   const addItem = useCartStore(state => state.addItem);
   const updateQuantity = useCartStore(state => state.updateQuantity);
   const removeItem = useCartStore(state => state.removeItem);
@@ -285,22 +284,6 @@ export function ProductCard({ product, isFirst = false, isAboveFold = false, sho
     setInputValue('0');
     toast.info('Товар удален из корзины');
   };
-
-  // Не рендерим до монтирования и инициализации store, чтобы избежать hydration mismatch
-  if (!isMounted || !isInitialized) {
-    return (
-      <Card className="overflow-hidden">
-        <div className="bg-muted relative aspect-square animate-pulse" />
-        <CardContent className="p-4">
-          <div className="bg-muted mb-2 h-4 animate-pulse rounded" />
-          <div className="bg-muted h-6 w-1/2 animate-pulse rounded" />
-        </CardContent>
-        <CardFooter className="p-4 pt-0">
-          <div className="bg-muted h-9 w-full animate-pulse rounded" />
-        </CardFooter>
-      </Card>
-    );
-  }
 
   return (
     <Card 
@@ -604,6 +587,7 @@ export function ProductCard({ product, isFirst = false, isAboveFold = false, sho
         ) : (
           <Button
             onClick={handleAddToCart}
+            disabled={!isMounted}
             className="w-full"
             size="sm"
             variant="default"

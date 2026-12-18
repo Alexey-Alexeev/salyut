@@ -71,7 +71,7 @@ const orderSchema = z
 type OrderFormData = z.infer<typeof orderSchema>;
 
 export default function CartPageClient() {
-    const { items, updateQuantity, removeItem, clearCart, getTotalPrice, isInitialized } =
+    const { items, updateQuantity, removeItem, clearCart, getTotalPrice } =
         useCartStore();
     const [deliveryResult, setDeliveryResult] =
         useState<DeliveryCalculationResult | null>(null);
@@ -245,8 +245,8 @@ export default function CartPageClient() {
         }
     };
 
-    // Не рендерим до монтирования и инициализации store, чтобы избежать hydration mismatch
-    if (!isMounted || !isInitialized) {
+    // Ждём монтирования, чтобы показать сохранённую в браузере корзину.
+    if (!isMounted) {
         return (
             <div className="container mx-auto px-4 py-8">
                 <div className="mb-8">
@@ -362,7 +362,7 @@ export default function CartPageClient() {
                                     >
                                         {/* Информация о товаре */}
                                         <div className="flex items-start gap-2 flex-1 min-w-0 sm:gap-4 sm:items-center">
-                                            <Link href={`/product/${item.slug}`} className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20 block">
+                                            <Link href={item.slug ? `/product/${item.slug}` : '/catalog'} className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20 block">
                                                 <Image
                                                     src={item.image || '/images/placeholder.jpg'}
                                                     alt={`${item.name} - фейерверк в корзине, купить в Москве и области`}
@@ -373,7 +373,7 @@ export default function CartPageClient() {
                                             </Link>
 
                                             <div className="flex-1 min-w-0 pr-8 sm:pr-0">
-                                                <Link href={`/product/${item.slug}`}>
+                                                <Link href={item.slug ? `/product/${item.slug}` : '/catalog'}>
                                                     <h3 className="font-semibold text-sm leading-tight mb-1 sm:text-base sm:mb-0 hover:text-primary transition-colors underline">
                                                         {item.name}
                                                     </h3>
