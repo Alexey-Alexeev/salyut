@@ -12,6 +12,7 @@
 
 import { sortProducts } from '@/lib/product-sort';
 import { matchesCaliberFilter } from '@/lib/caliber-filter';
+import { matchesDurationFilter } from '@/lib/duration-filter';
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE?.replace(/\/$/, '') || '/api';
@@ -27,6 +28,8 @@ export interface ProductFilters {
     maxShots?: number;
     minCaliber?: number;
     maxCaliber?: number;
+    minDuration?: number;
+    maxDuration?: number;
     eventType?: 'wedding' | 'birthday' | 'new_year';
     sortBy?: string;
     page?: number;
@@ -91,6 +94,8 @@ export async function fetchProducts(filters: ProductFilters = {}) {
             maxShots,
             minCaliber,
             maxCaliber,
+            minDuration,
+            maxDuration,
             eventType,
             sortBy = 'name',
             page = 1,
@@ -153,6 +158,10 @@ export async function fetchProducts(filters: ProductFilters = {}) {
 
         if (minCaliber !== undefined || maxCaliber !== undefined) {
             list = list.filter(p => matchesCaliberFilter(p.characteristics, minCaliber, maxCaliber));
+        }
+
+        if (minDuration !== undefined || maxDuration !== undefined) {
+            list = list.filter(p => matchesDurationFilter(p.characteristics, minDuration, maxDuration));
         }
 
         // Сортировка — единая с серверной (см. lib/product-sort.ts)

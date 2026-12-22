@@ -11,6 +11,7 @@ import { CategoryFilter } from './category-filter';
 import { PriceRangeFilter } from './price-range-filter';
 import { ShotsRangeFilter } from './shots-range-filter';
 import { CaliberRangeFilter } from './caliber-range-filter';
+import { DurationRangeFilter } from './duration-range-filter';
 import { EventTypeFilter } from './event-type-filter';
 import { type EventType } from '@/lib/schema-constants';
 
@@ -35,7 +36,10 @@ interface CatalogMobileFiltersProps {
     maxShots: number;
     caliberFrom: string;
     caliberTo: string;
+    durationFrom: string;
+    durationTo: string;
     onCaliberChange: (from: string, to: string) => void;
+    onDurationChange: (from: string, to: string) => void;
     onCategoryChange: (categorySlug: string, checked: boolean) => void;
     onPriceChange: (from: string, to: string) => void;
     onPriceFromChange?: (value: string) => void;
@@ -62,7 +66,10 @@ export function CatalogMobileFilters({
     maxShots,
     caliberFrom,
     caliberTo,
+    durationFrom,
+    durationTo,
     onCaliberChange,
+    onDurationChange,
     onCategoryChange,
     onPriceChange,
     onPriceFromChange,
@@ -74,7 +81,7 @@ export function CatalogMobileFilters({
     onEventTypeChange,
 }: CatalogMobileFiltersProps) {
     // Суммарное количество выбранных фильтров: все категории + 1 если цена + 1 если залпы + 1 если событие
-    const filtersCount = selectedCategories.length + ((priceFrom || priceTo) ? 1 : 0) + ((shotsFrom || shotsTo) ? 1 : 0) + ((caliberFrom || caliberTo) ? 1 : 0) + (selectedEventType ? 1 : 0);
+    const filtersCount = selectedCategories.length + ((priceFrom || priceTo) ? 1 : 0) + ((shotsFrom || shotsTo) ? 1 : 0) + ((caliberFrom || caliberTo) ? 1 : 0) + ((durationFrom || durationTo) ? 1 : 0) + (selectedEventType ? 1 : 0);
 
     return (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -118,6 +125,11 @@ export function CatalogMobileFilters({
                             caliberFrom={caliberFrom}
                             caliberTo={caliberTo}
                             onCaliberChange={onCaliberChange}
+                        />
+                        <DurationRangeFilter
+                            durationFrom={durationFrom}
+                            durationTo={durationTo}
+                            onDurationChange={onDurationChange}
                         />
                         <PriceRangeFilter
                             priceFrom={priceFrom}

@@ -77,6 +77,8 @@ export function useCatalogUrlSync({
         params.delete('maxShots');
         params.delete('minCaliber');
         params.delete('maxCaliber');
+        params.delete('minDuration');
+        params.delete('maxDuration');
         params.delete('eventType');
         params.delete('sortBy');
         params.delete('page');
@@ -114,6 +116,14 @@ export function useCatalogUrlSync({
 
         if (newFilters.caliberTo?.trim()) {
             params.set('maxCaliber', newFilters.caliberTo.trim());
+        }
+
+        if (newFilters.durationFrom?.trim()) {
+            params.set('minDuration', newFilters.durationFrom.trim());
+        }
+
+        if (newFilters.durationTo?.trim()) {
+            params.set('maxDuration', newFilters.durationTo.trim());
         }
 
         if (newFilters.eventType) {
@@ -163,6 +173,8 @@ export function useCatalogUrlSync({
         let maxShotsParam: string | undefined;
         let minCaliberParam: string | undefined;
         let maxCaliberParam: string | undefined;
+        let minDurationParam: string | undefined;
+        let maxDurationParam: string | undefined;
         let sortByParam: string | undefined;
         let pageParam: number = 1;
 
@@ -176,6 +188,8 @@ export function useCatalogUrlSync({
             maxShotsParam = urlParams.get('maxShots') || undefined;
             minCaliberParam = urlParams.get('minCaliber') || undefined;
             maxCaliberParam = urlParams.get('maxCaliber') || undefined;
+            minDurationParam = urlParams.get('minDuration') || undefined;
+            maxDurationParam = urlParams.get('maxDuration') || undefined;
             const eventTypeParam = urlParams.get('eventType') as 'wedding' | 'birthday' | 'new_year' | undefined;
             sortByParam = urlParams.get('sortBy') || undefined;
             const pageStr = urlParams.get('page');
@@ -190,6 +204,8 @@ export function useCatalogUrlSync({
             maxShotsParam = searchParams.maxShots as string;
             minCaliberParam = searchParams.minCaliber as string;
             maxCaliberParam = searchParams.maxCaliber as string;
+            minDurationParam = searchParams.minDuration as string;
+            maxDurationParam = searchParams.maxDuration as string;
             const eventTypeParam = searchParams.eventType as 'wedding' | 'birthday' | 'new_year' | undefined;
             sortByParam = searchParams.sortBy as string;
             const pageStr = searchParams.page as string;
@@ -211,6 +227,8 @@ export function useCatalogUrlSync({
             maxShotsParam || 
             minCaliberParam ||
             maxCaliberParam ||
+            minDurationParam ||
+            maxDurationParam ||
             eventTypeParam || 
             sortByParam || 
             (pageParam > 1);
@@ -239,6 +257,8 @@ export function useCatalogUrlSync({
                 shotsTo: maxShotsParam || '',
                 caliberFrom: minCaliberParam || '',
                 caliberTo: maxCaliberParam || '',
+                durationFrom: minDurationParam || '',
+                durationTo: maxDurationParam || '',
                 eventType: eventTypeParam || null,
             }));
 
@@ -291,6 +311,8 @@ export function useCatalogUrlSync({
         const maxShotsParam = urlSearchParams.get('maxShots');
         const minCaliberParam = urlSearchParams.get('minCaliber');
         const maxCaliberParam = urlSearchParams.get('maxCaliber');
+        const minDurationParam = urlSearchParams.get('minDuration');
+        const maxDurationParam = urlSearchParams.get('maxDuration');
         const eventTypeParam = urlSearchParams.get('eventType') as 'wedding' | 'birthday' | 'new_year' | null;
         const sortByParam = urlSearchParams.get('sortBy');
         const pageParam = urlSearchParams.get('page');
@@ -309,6 +331,8 @@ export function useCatalogUrlSync({
                             maxShotsParam ||
                             minCaliberParam ||
                             maxCaliberParam ||
+                            minDurationParam ||
+                            maxDurationParam ||
                             eventTypeParam;
 
         // Синхронизируем фильтры с URL
@@ -321,6 +345,8 @@ export function useCatalogUrlSync({
         const shotsToChanged = (filters.shotsTo || '') !== (maxShotsParam || '');
         const caliberFromChanged = filters.caliberFrom !== (minCaliberParam || '');
         const caliberToChanged = filters.caliberTo !== (maxCaliberParam || '');
+        const durationFromChanged = filters.durationFrom !== (minDurationParam || '');
+        const durationToChanged = filters.durationTo !== (maxDurationParam || '');
         const eventTypeChanged = (filters.eventType || null) !== (eventTypeParam || null);
 
         if (!hasUrlParams) {
@@ -333,6 +359,8 @@ export function useCatalogUrlSync({
                 !filters.shotsTo &&
                 !filters.caliberFrom &&
                 !filters.caliberTo &&
+                !filters.durationFrom &&
+                !filters.durationTo &&
                 !filters.eventType) {
                 // Фильтры уже сброшены, ничего не делаем
             } else {
@@ -346,12 +374,14 @@ export function useCatalogUrlSync({
                     shotsTo: '',
                     caliberFrom: '',
                     caliberTo: '',
+                    durationFrom: '',
+                    durationTo: '',
                     eventType: null,
                 }));
             }
         } else {
             // Если есть параметры в URL, но фильтры не изменились, не обновляем
-            if (categoriesChanged || searchChanged || priceFromChanged || priceToChanged || shotsFromChanged || shotsToChanged || caliberFromChanged || caliberToChanged || eventTypeChanged) {
+            if (categoriesChanged || searchChanged || priceFromChanged || priceToChanged || shotsFromChanged || shotsToChanged || caliberFromChanged || caliberToChanged || durationFromChanged || durationToChanged || eventTypeChanged) {
                 // Восстанавливаем фильтры из URL
                 onFiltersChange(prev => ({
                     ...prev,
@@ -363,6 +393,8 @@ export function useCatalogUrlSync({
                     shotsTo: maxShotsParam || '',
                     caliberFrom: minCaliberParam || '',
                     caliberTo: maxCaliberParam || '',
+                    durationFrom: minDurationParam || '',
+                    durationTo: maxDurationParam || '',
                     eventType: eventTypeParam || null,
                 }));
             }

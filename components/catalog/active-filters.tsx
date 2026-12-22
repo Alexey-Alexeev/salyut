@@ -21,12 +21,15 @@ interface ActiveFiltersProps {
   shotsTo: string;
   caliberFrom: string;
   caliberTo: string;
+  durationFrom: string;
+  durationTo: string;
   search: string;
   eventType: EventType | null;
   onRemoveCategory: (categorySlug: string) => void;
   onClearPrice: () => void;
   onClearShots: () => void;
   onClearCaliber: () => void;
+  onClearDuration: () => void;
   onClearSearch: () => void;
   onClearEventType: () => void;
   onClearAll: () => void;
@@ -42,18 +45,21 @@ export const ActiveFilters = React.memo<ActiveFiltersProps>(
     shotsTo,
     caliberFrom,
     caliberTo,
+    durationFrom,
+    durationTo,
     search,
     eventType,
     onRemoveCategory,
     onClearPrice,
     onClearShots,
     onClearCaliber,
+    onClearDuration,
     onClearSearch,
     onClearEventType,
     onClearAll,
   }) => {
     const hasActiveFilters =
-      selectedCategories.length > 0 || priceFrom || priceTo || shotsFrom || shotsTo || caliberFrom || caliberTo || search || eventType;
+      selectedCategories.length > 0 || priceFrom || priceTo || shotsFrom || shotsTo || caliberFrom || caliberTo || durationFrom || durationTo || search || eventType;
 
     if (!hasActiveFilters) return null;
 
@@ -99,6 +105,15 @@ export const ActiveFilters = React.memo<ActiveFiltersProps>(
           <Badge variant="secondary" className="gap-1">
             Калибр: {caliberFrom || '0'} - {caliberTo || '∞'}
             <X className="size-3 cursor-pointer" onClick={onClearCaliber} />
+          </Badge>
+        )}
+
+        {(durationFrom || durationTo) && (
+          <Badge variant="secondary" className="gap-1">
+            Время: {durationFrom || '0'} - {durationTo || '∞'} сек.
+            <button type="button" aria-label="Сбросить фильтр по времени" onClick={onClearDuration}>
+              <X className="size-3" />
+            </button>
           </Badge>
         )}
 

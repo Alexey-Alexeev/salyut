@@ -4,6 +4,7 @@ import { FilterState } from './use-catalog-filters';
 import { Category, Product, Pagination } from '@/types/catalog';
 import { buildApiParams as buildApiParamsUtil } from '@/lib/catalog-utils';
 import { parseCaliberBound } from '@/lib/caliber-filter';
+import { parseDurationBound } from '@/lib/duration-filter';
 
 interface InitialData {
     products: Product[];
@@ -79,6 +80,8 @@ export function useCatalogProducts({
                 filters.shotsTo ||
                 filters.caliberFrom ||
                 filters.caliberTo ||
+                filters.durationFrom ||
+                filters.durationTo ||
                 filters.eventType;
 
             if (!hasActiveFilters && sortBy === 'popular') {
@@ -174,6 +177,8 @@ export function useCatalogProducts({
                     maxShots: filters.shotsTo ? Number(filters.shotsTo) : undefined,
                     minCaliber: parseCaliberBound(filters.caliberFrom),
                     maxCaliber: parseCaliberBound(filters.caliberTo),
+                    minDuration: parseDurationBound(filters.durationFrom),
+                    maxDuration: parseDurationBound(filters.durationTo),
                     eventType: filters.eventType || undefined,
                     sortBy: sortBy,
                     page: targetPage,
@@ -259,6 +264,8 @@ export function useCatalogProducts({
                         maxShots: filters.shotsTo ? Number(filters.shotsTo) : undefined,
                         minCaliber: parseCaliberBound(filters.caliberFrom),
                         maxCaliber: parseCaliberBound(filters.caliberTo),
+                        minDuration: parseDurationBound(filters.durationFrom),
+                        maxDuration: parseDurationBound(filters.durationTo),
                         eventType: filters.eventType || undefined,
                         sortBy: sortBy,
                         page: pagination.page,

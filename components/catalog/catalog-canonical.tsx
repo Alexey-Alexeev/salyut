@@ -45,6 +45,8 @@ export function CatalogCanonical() {
       searchParams.get('maxShots') ||
       searchParams.get('minCaliber') ||
       searchParams.get('maxCaliber') ||
+      searchParams.get('minDuration') ||
+      searchParams.get('maxDuration') ||
       searchParams.get('eventType') ||
       searchParams.get('sortBy');
 

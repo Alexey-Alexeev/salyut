@@ -95,6 +95,13 @@ export function buildApiParams(
         params.set('maxCaliber', filters.caliberTo);
     }
 
+    if (filters.durationFrom) {
+        params.set('minDuration', filters.durationFrom);
+    }
+    if (filters.durationTo) {
+        params.set('maxDuration', filters.durationTo);
+    }
+
     if (filters.eventType) {
         params.set('eventType', filters.eventType);
     }

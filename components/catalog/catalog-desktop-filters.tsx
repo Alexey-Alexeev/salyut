@@ -5,6 +5,7 @@ import { CategoryFilter } from './category-filter';
 import { PriceRangeFilter } from './price-range-filter';
 import { ShotsRangeFilter } from './shots-range-filter';
 import { CaliberRangeFilter } from './caliber-range-filter';
+import { DurationRangeFilter } from './duration-range-filter';
 import { EventTypeFilter } from './event-type-filter';
 import { type EventType } from '@/lib/schema-constants';
 
@@ -27,7 +28,10 @@ interface CatalogDesktopFiltersProps {
     maxShots: number;
     caliberFrom: string;
     caliberTo: string;
+    durationFrom: string;
+    durationTo: string;
     onCaliberChange: (from: string, to: string) => void;
+    onDurationChange: (from: string, to: string) => void;
     onCategoryChange: (categorySlug: string, checked: boolean) => void;
     onPriceChange: (from: string, to: string) => void;
     onPriceFromChange?: (value: string) => void;
@@ -52,7 +56,10 @@ export function CatalogDesktopFilters({
     maxShots,
     caliberFrom,
     caliberTo,
+    durationFrom,
+    durationTo,
     onCaliberChange,
+    onDurationChange,
     onCategoryChange,
     onPriceChange,
     onPriceFromChange,
@@ -99,6 +106,12 @@ export function CatalogDesktopFilters({
                             caliberFrom={caliberFrom}
                             caliberTo={caliberTo}
                             onCaliberChange={onCaliberChange}
+                        />
+
+                        <DurationRangeFilter
+                            durationFrom={durationFrom}
+                            durationTo={durationTo}
+                            onDurationChange={onDurationChange}
                         />
 
                         <PriceRangeFilter
