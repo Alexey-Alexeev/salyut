@@ -16,6 +16,7 @@ interface TelegramNotification {
   totalAmount: number;
   items: Array<{
     name: string;
+    slug?: string;
     quantity: number;
     price: number;
   }>;
@@ -133,9 +134,10 @@ export async function sendTelegramNotification(order: TelegramNotification) {
     ? `\n🚗 Расстояние от МКАД: ${order.distanceFromMKAD} км`
     : '';
 
-  const subtotal = order.subtotalAmount ?? order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const { hasGift } = getOrderPromotion(subtotal);
+  const { hasGift, discount } = getOrderPromotion(order.items);
   const giftInfo = hasGift ? '\n🎁 *Бонусы:* подарок включен' : '';
+  const discountAmount = order.discountAmount ?? discount;
+  const discountInfo = discountAmount > 0 ? `\n💰 *Скидка:* -${discountAmount.toLocaleString('ru-RU')} ₽` : '';
 
   const message = `
 🎆 *Новый заказ!*
@@ -147,7 +149,7 @@ ${contactMethodText}
 🛒 *Товары:*
 ${itemsText}
 
-${deliveryText}${distanceFromMKADText}${giftInfo}${commentText}${professionalLaunchText}
+${deliveryText}${distanceFromMKADText}${giftInfo}${discountInfo}${commentText}${professionalLaunchText}
 
 💰 *Итого: ${order.totalAmount.toLocaleString('ru-RU')} ₽*
 

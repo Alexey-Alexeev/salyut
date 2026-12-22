@@ -221,7 +221,7 @@ export async function createOrder(orderData: CreateOrderData) {
             throw new Error(data?.error || 'Не удалось оформить заказ');
         }
 
-        return data; // { success: true, order: { id } }
+        return data; // { success: true, order: { id, total_amount, discount_amount } }
     } catch (error) {
         console.error('Error creating order:', error);
         throw error;

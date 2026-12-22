@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { getOrderPromotion } from '../../lib/order-promotion.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -47,8 +48,9 @@ serve(async (req) => {
         ? `\n🚗 Расстояние от МКАД: ${order.distance_from_mkad} км`
         : ''
 
-      const subtotal = order.total_amount + (order.discount_amount ?? 0) - (order.delivery_cost ?? 0)
-      const giftInfo = subtotal >= 40_000 ? '\n🎁 *Бонусы:* подарок включен' : ''
+      const { hasGift } = getOrderPromotion(items)
+      const giftInfo = hasGift ? '\n🎁 *Бонусы:* подарок включен' : ''
+      const discountInfo = order.discount_amount > 0 ? `\n💰 *Скидка:* -${order.discount_amount.toLocaleString('ru-RU')} ₽` : ''
 
       const itemsText = items
         .map(item => `• ${item.name} - ${item.quantity} шт. × ${item.price.toLocaleString('ru-RU')} ₽`)
@@ -63,7 +65,7 @@ serve(async (req) => {
 🛒 *Товары:*
 ${itemsText}
 
-${deliveryText}${distanceFromMKADText}${giftInfo}${commentText}${professionalLaunchText}
+${deliveryText}${distanceFromMKADText}${giftInfo}${discountInfo}${commentText}${professionalLaunchText}
 
 💰 *Итого: ${order.total_amount.toLocaleString('ru-RU')} ₽*
 

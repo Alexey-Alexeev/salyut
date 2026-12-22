@@ -28,10 +28,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { OrderSuccessModal } from '@/components/order-success-modal';
+import { OrderPromotionTerms } from '@/components/order-promotion-terms';
 import { createOrder } from '@/lib/api-client';
 import {
+    FIVE_PERCENT_THRESHOLD,
     GIFT_THRESHOLD,
+    TEN_PERCENT_THRESHOLD,
     getOrderPromotion,
+    isPromotionExcluded,
 } from '@/lib/order-promotion';
 
 const orderSchema = z
@@ -69,7 +73,7 @@ const orderSchema = z
 type OrderFormData = z.infer<typeof orderSchema>;
 
 export default function CartPageClient() {
-    const { items, updateQuantity, removeItem, clearCart, getTotalPrice } =
+    const { items, updateQuantity, removeItem, clearCart } =
         useCartStore();
     const [deliveryResult, setDeliveryResult] =
         useState<DeliveryCalculationResult | null>(null);
@@ -107,10 +111,11 @@ export default function CartPageClient() {
     const deliveryMethod = watch('deliveryMethod');
     const professionalLaunch = watch('professionalLaunch');
 
-    const subtotal = getTotalPrice();
-    const { hasGift } = getOrderPromotion(subtotal);
+    const { subtotal, eligibleSubtotal, discountPercent, discount, hasGift } = getOrderPromotion(items);
+    const nextDiscountThreshold = discountPercent === 5 ? TEN_PERCENT_THRESHOLD : FIVE_PERCENT_THRESHOLD;
+    const nextDiscountPercent = discountPercent === 5 ? 10 : 5;
     const deliveryCost = deliveryResult?.cost || 0;
-    const total = subtotal + deliveryCost;
+    const total = subtotal - discount + deliveryCost;
 
     const onDeliveryChange = useCallback(
         (result: DeliveryCalculationResult) => {
@@ -198,7 +203,7 @@ export default function CartPageClient() {
                 comment: data.comment || null,
                 total_amount: Math.round(total),
                 delivery_cost: Math.round(deliveryCost),
-                discount_amount: 0,
+                discount_amount: discount,
                 age_confirmed: data.ageConfirmed,
                 professional_launch_requested: data.professionalLaunch || false,
                 delivery_method: data.deliveryMethod,
@@ -217,7 +222,7 @@ export default function CartPageClient() {
                 // Сохраняем данные заказа для модального окна
                 setOrderData({
                     customerName: data.name,
-                    totalAmount: total,
+                    totalAmount: result.order?.total_amount ?? total,
                     deliveryMethod: data.deliveryMethod
                 });
 
@@ -376,6 +381,11 @@ export default function CartPageClient() {
                                                         {item.name}
                                                     </h3>
                                                 </Link>
+                                                {isPromotionExcluded(item) && (
+                                                    <p className="mt-1 text-xs font-medium text-orange-700">
+                                                        Не участвует в акции
+                                                    </p>
+                                                )}
                                                 {item.old_price && item.old_price > item.price ? (
                                                     <div className="mt-0.5 flex flex-col items-start gap-0.5">
                                                         <div className="flex items-center gap-1.5">
@@ -476,7 +486,14 @@ export default function CartPageClient() {
                                     <span className="font-medium">{subtotal.toLocaleString('ru-RU')} ₽</span>
                                 </div>
 
-                                {subtotal < GIFT_THRESHOLD && (
+                                {eligibleSubtotal !== subtotal && (
+                                    <div className="flex justify-between gap-2 text-sm sm:text-base">
+                                        <span>Сумма товаров, участвующих в акции:</span>
+                                        <span className="shrink-0 font-medium">{eligibleSubtotal.toLocaleString('ru-RU')} ₽</span>
+                                    </div>
+                                )}
+
+                                {!hasGift && (
                                     <div className="rounded-lg bg-orange-50 p-2.5 sm:p-3">
                                         <div className="mb-2">
                                             <div className="flex items-center justify-between mb-1 flex-wrap gap-1">
@@ -484,17 +501,17 @@ export default function CartPageClient() {
                                                     До подарка:
                                                 </span>
                                                 <span className="text-xs sm:text-sm font-semibold text-orange-800">
-                                                    {Math.max(0, GIFT_THRESHOLD - subtotal).toLocaleString('ru-RU')} ₽
+                                                    {(GIFT_THRESHOLD - eligibleSubtotal).toLocaleString('ru-RU')} ₽
                                                 </span>
                                             </div>
                                             <div className="w-full bg-orange-200 rounded-full h-2">
                                                 <div
                                                     className="bg-orange-500 h-2 rounded-full transition-all duration-300"
-                                                    style={{ width: `${Math.min(100, (subtotal / GIFT_THRESHOLD) * 100)}%` }}
+                                                    style={{ width: `${(eligibleSubtotal / GIFT_THRESHOLD) * 100}%` }}
                                                 ></div>
                                             </div>
                                             <div className="text-[10px] sm:text-xs text-orange-700 mt-1">
-                                                Вы набрали {subtotal.toLocaleString('ru-RU')} ₽ из {GIFT_THRESHOLD.toLocaleString('ru-RU')} ₽
+                                                Товары, участвующие в акции: {eligibleSubtotal.toLocaleString('ru-RU')} ₽ из {GIFT_THRESHOLD.toLocaleString('ru-RU')} ₽
                                             </div>
                                         </div>
                                     </div>
@@ -507,10 +524,37 @@ export default function CartPageClient() {
                                     </div>
                                 )}
 
+                                {hasGift && discountPercent < 10 && (
+                                    <div className="rounded-lg bg-blue-50 p-2.5 sm:p-3">
+                                        <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-xs font-medium text-blue-800 sm:text-sm">
+                                            <span>До скидки {nextDiscountPercent}%:</span>
+                                            <span>{(nextDiscountThreshold - eligibleSubtotal).toLocaleString('ru-RU')} ₽</span>
+                                        </div>
+                                        <div className="h-2 w-full rounded-full bg-blue-200">
+                                            <div
+                                                className="h-2 rounded-full bg-blue-500 transition-all duration-300"
+                                                style={{ width: `${(eligibleSubtotal / nextDiscountThreshold) * 100}%` }}
+                                            />
+                                        </div>
+                                        <div className="mt-1 text-[10px] text-blue-700 sm:text-xs">
+                                            Товары, участвующие в акции: {eligibleSubtotal.toLocaleString('ru-RU')} ₽ из {nextDiscountThreshold.toLocaleString('ru-RU')} ₽
+                                        </div>
+                                    </div>
+                                )}
+
+                                {discount > 0 && (
+                                    <div className="flex justify-between text-green-600 text-sm sm:text-base">
+                                        <span>Скидка {discountPercent}%:</span>
+                                        <span className="font-medium">-{discount.toLocaleString('ru-RU')} ₽</span>
+                                    </div>
+                                )}
+
+                                <OrderPromotionTerms className="text-xs leading-relaxed text-gray-600 sm:text-sm" />
+
                                 <div className="border-t pt-3 sm:pt-4">
                                     <div className="flex justify-between font-semibold text-base sm:text-lg">
                                         <span>Итого товары:</span>
-                                        <span>{subtotal.toLocaleString('ru-RU')} ₽</span>
+                                        <span>{(subtotal - discount).toLocaleString('ru-RU')} ₽</span>
                                     </div>
                                 </div>
                             </CardContent>
@@ -750,6 +794,13 @@ export default function CartPageClient() {
                                     <div className="flex justify-between text-purple-600 text-sm sm:text-base">
                                         <span>🎁 Подарок:</span>
                                         <span className="font-medium">Включен</span>
+                                    </div>
+                                )}
+
+                                {discount > 0 && (
+                                    <div className="flex justify-between text-green-600 text-sm sm:text-base">
+                                        <span>Скидка {discountPercent}%:</span>
+                                        <span className="font-medium">-{discount.toLocaleString('ru-RU')} ₽</span>
                                     </div>
                                 )}
 

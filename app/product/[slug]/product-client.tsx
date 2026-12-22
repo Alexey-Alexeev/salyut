@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCartStore } from '@/lib/cart-store';
+import { isPromotionExcluded } from '@/lib/order-promotion';
 import { ProductDescription } from '@/components/product-description';
 import { toast } from 'sonner';
 
@@ -543,6 +544,11 @@ export default function ProductClient({
           </div>
 
           <div className="space-y-4">
+            {isPromotionExcluded(product) && (
+              <p className="rounded-lg bg-orange-50 p-3 text-sm font-medium text-orange-800">
+                Этот салют не участвует в акции со скидками и подарком.
+              </p>
+            )}
             <div className="flex items-center gap-4">
               <span className="text-sm font-medium">Количество:</span>
               <div className="flex items-center rounded-md border">

@@ -2,7 +2,7 @@
 /**
  * Приём заказа: запись в orders + order_items, уведомление в Telegram.
  * Заменяет прямые вызовы Supabase + Edge Function (тип 'order').
- * Ответ: { success: true, order: { id } }
+ * Ответ: { success: true, order: { id, total_amount, discount_amount } }
  */
 require __DIR__ . '/db.php';
 
@@ -22,23 +22,52 @@ if (!is_array($items) || count($items) === 0) {
     json_out(['error' => 'items required'], 400);
 }
 
-// На время отмены скидок пересчитываем сумму даже для старых версий сайта.
-$subtotal = 0;
-foreach ($items as $it) {
-    $qty = (int) (isset($it['quantity']) ? $it['quantity'] : 1);
-    $price = (int) (isset($it['price_at_time']) ? $it['price_at_time'] : 0);
-    $subtotal += $qty * $price;
-}
-$in['discount_amount'] = 0;
-$in['total_amount'] = $subtotal + (int) (isset($in['delivery_cost']) ? $in['delivery_cost'] : 0);
-
 $pdo = db_connect($cfg);
 
 $orderId = uuidv4();
-$tgItems = [];
+$orderItems = [];
 
 try {
     $pdo->beginTransaction();
+
+    // Определяем участие товара в акции по его slug из БД.
+    $productStmt = $pdo->prepare('SELECT name, slug FROM products WHERE id = ?');
+    $subtotal = 0;
+    $eligibleSubtotal = 0;
+    foreach ($items as $it) {
+        $pid = isset($it['product_id']) ? $it['product_id'] : null;
+        $qty = (int) (isset($it['quantity']) ? $it['quantity'] : 1);
+        $price = (int) (isset($it['price_at_time']) ? $it['price_at_time'] : 0);
+
+        $product = null;
+        if ($pid) {
+            $productStmt->execute([$pid]);
+            $product = $productStmt->fetch();
+        }
+
+        $lineTotal = $qty * $price;
+        $subtotal += $lineTotal;
+        if ($product && !in_array(strtolower(trim($product['slug'])), ['jackpot', 'apokalipsis'], true)) {
+            $eligibleSubtotal += $lineTotal;
+        }
+
+        $orderItems[] = [
+            'product_id' => $pid,
+            'name' => $product ? $product['name'] : 'Товар',
+            'quantity' => $qty,
+            'price' => $price,
+        ];
+    }
+
+    $discountPercent = 0;
+    if ($eligibleSubtotal >= 105000) {
+        $discountPercent = 10;
+    } elseif ($eligibleSubtotal >= 85000) {
+        $discountPercent = 5;
+    }
+    $hasGift = $eligibleSubtotal >= 40000;
+    $in['discount_amount'] = (int) round($eligibleSubtotal * $discountPercent / 100);
+    $in['total_amount'] = $subtotal - $in['discount_amount'] + (int) (isset($in['delivery_cost']) ? $in['delivery_cost'] : 0);
 
     $stmt = $pdo->prepare(
         'INSERT INTO orders
@@ -67,24 +96,8 @@ try {
     $itemStmt = $pdo->prepare(
         'INSERT INTO order_items (id, order_id, product_id, quantity, price_at_time) VALUES (?, ?, ?, ?, ?)'
     );
-    $nameStmt = $pdo->prepare('SELECT name FROM products WHERE id = ?');
-
-    foreach ($items as $it) {
-        $pid = isset($it['product_id']) ? $it['product_id'] : null;
-        $qty = (int) (isset($it['quantity']) ? $it['quantity'] : 1);
-        $price = (int) (isset($it['price_at_time']) ? $it['price_at_time'] : 0);
-
-        $itemStmt->execute([uuidv4(), $orderId, $pid, $qty, $price]);
-
-        $pname = 'Товар';
-        if ($pid) {
-            $nameStmt->execute([$pid]);
-            $row = $nameStmt->fetch();
-            if ($row && isset($row['name'])) {
-                $pname = $row['name'];
-            }
-        }
-        $tgItems[] = ['name' => $pname, 'quantity' => $qty, 'price' => $price];
+    foreach ($orderItems as $it) {
+        $itemStmt->execute([uuidv4(), $orderId, $it['product_id'], $it['quantity'], $it['price']]);
     }
 
     $pdo->commit();
@@ -97,15 +110,19 @@ try {
 
 // Telegram — не влияет на успех заказа
 try {
-    send_telegram($cfg, build_order_message($in, $orderId, $tgItems));
+    send_telegram($cfg, build_order_message($in, $orderId, $orderItems, $discountPercent, $hasGift));
 } catch (Throwable $e) {
     // молча игнорируем
 }
 
-json_out(['success' => true, 'order' => ['id' => $orderId]]);
+json_out(['success' => true, 'order' => [
+    'id' => $orderId,
+    'total_amount' => $in['total_amount'],
+    'discount_amount' => $in['discount_amount'],
+]]);
 
 
-function build_order_message($o, $orderId, $items)
+function build_order_message($o, $orderId, $items, $discountPercent, $hasGift)
 {
     $shortId = substr($orderId, 0, 8);
 
@@ -134,14 +151,15 @@ function build_order_message($o, $orderId, $items)
     $dist = !empty($o['distance_from_mkad']) ? "\n🚗 Расстояние от МКАД: " . h($o['distance_from_mkad']) . ' км' : '';
 
     $lines = [];
-    $subtotal = 0;
     foreach ($items as $it) {
-        $subtotal += $it['quantity'] * $it['price'];
         $lines[] = '• ' . h($it['name']) . ' - ' . $it['quantity'] . ' шт. × ' . rub($it['price']) . ' ₽';
     }
     $itemsText = implode("\n", $lines);
 
-    $giftInfo = $subtotal >= 40000 ? "\n🎁 <b>Бонусы:</b> подарок включен" : '';
+    $giftInfo = $hasGift ? "\n🎁 <b>Бонусы:</b> подарок включен" : '';
+    $discountInfo = $discountPercent > 0
+        ? "\n💰 <b>Скидка {$discountPercent}%:</b> -" . rub($o['discount_amount']) . ' ₽'
+        : '';
 
     $time = (new DateTime('now', new DateTimeZone('Europe/Moscow')))->format('d.m.Y, H:i:s');
 
@@ -149,7 +167,7 @@ function build_order_message($o, $orderId, $items)
         . '🆔 Заказ: #' . $shortId . "\n"
         . '👤 Клиент: ' . h($o['customer_name']) . $contact . "\n\n"
         . "🛒 <b>Товары:</b>\n" . $itemsText . "\n"
-        . $delivery . $dist . $giftInfo . $comment . $prof . "\n\n"
+        . $delivery . $dist . $giftInfo . $discountInfo . $comment . $prof . "\n\n"
         . '💰 <b>Итого: ' . rub(isset($o['total_amount']) ? $o['total_amount'] : 0) . " ₽</b>\n\n"
         . '⏰ Время: ' . $time;
 
