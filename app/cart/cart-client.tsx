@@ -30,9 +30,7 @@ import * as z from 'zod';
 import { OrderSuccessModal } from '@/components/order-success-modal';
 import { createOrder } from '@/lib/api-client';
 import {
-    FIVE_PERCENT_THRESHOLD,
     GIFT_THRESHOLD,
-    TEN_PERCENT_THRESHOLD,
     getOrderPromotion,
 } from '@/lib/order-promotion';
 
@@ -110,9 +108,9 @@ export default function CartPageClient() {
     const professionalLaunch = watch('professionalLaunch');
 
     const subtotal = getTotalPrice();
-    const { discountPercent, discount, hasGift } = getOrderPromotion(subtotal);
+    const { hasGift } = getOrderPromotion(subtotal);
     const deliveryCost = deliveryResult?.cost || 0;
-    const total = subtotal - discount + deliveryCost;
+    const total = subtotal + deliveryCost;
 
     const onDeliveryChange = useCallback(
         (result: DeliveryCalculationResult) => {
@@ -200,7 +198,7 @@ export default function CartPageClient() {
                 comment: data.comment || null,
                 total_amount: Math.round(total),
                 delivery_cost: Math.round(deliveryCost),
-                discount_amount: Math.round(discount),
+                discount_amount: 0,
                 age_confirmed: data.ageConfirmed,
                 professional_launch_requested: data.professionalLaunch || false,
                 delivery_method: data.deliveryMethod,
@@ -502,54 +500,6 @@ export default function CartPageClient() {
                                     </div>
                                 )}
 
-                                {subtotal >= GIFT_THRESHOLD && subtotal < FIVE_PERCENT_THRESHOLD && (
-                                    <div className="rounded-lg bg-blue-50 p-2.5 sm:p-3">
-                                        <div className="mb-2">
-                                            <div className="flex items-center justify-between mb-1 flex-wrap gap-1">
-                                                <span className="text-xs sm:text-sm font-medium text-blue-800">
-                                                    До скидки 5%:
-                                                </span>
-                                                <span className="text-xs sm:text-sm font-semibold text-blue-800">
-                                                    {Math.max(0, FIVE_PERCENT_THRESHOLD - subtotal).toLocaleString('ru-RU')} ₽
-                                                </span>
-                                            </div>
-                                            <div className="w-full bg-blue-200 rounded-full h-2">
-                                                <div
-                                                    className="bg-blue-500 h-2 rounded-full transition-all duration-300"
-                                                    style={{ width: `${Math.min(100, ((subtotal - GIFT_THRESHOLD) / (FIVE_PERCENT_THRESHOLD - GIFT_THRESHOLD)) * 100)}%` }}
-                                                ></div>
-                                            </div>
-                                            <div className="text-[10px] sm:text-xs text-blue-700 mt-1">
-                                                Вы набрали {subtotal.toLocaleString('ru-RU')} ₽ из {FIVE_PERCENT_THRESHOLD.toLocaleString('ru-RU')} ₽
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {subtotal >= FIVE_PERCENT_THRESHOLD && subtotal < TEN_PERCENT_THRESHOLD && (
-                                    <div className="rounded-lg bg-green-50 p-2.5 sm:p-3">
-                                        <div className="mb-2">
-                                            <div className="flex items-center justify-between mb-1 flex-wrap gap-1">
-                                                <span className="text-xs sm:text-sm font-medium text-green-800">
-                                                    До скидки 10%:
-                                                </span>
-                                                <span className="text-xs sm:text-sm font-semibold text-green-800">
-                                                    {Math.max(0, TEN_PERCENT_THRESHOLD - subtotal).toLocaleString('ru-RU')} ₽
-                                                </span>
-                                            </div>
-                                            <div className="w-full bg-green-200 rounded-full h-2">
-                                                <div
-                                                    className="bg-green-500 h-2 rounded-full transition-all duration-300"
-                                                    style={{ width: `${Math.min(100, ((subtotal - FIVE_PERCENT_THRESHOLD) / (TEN_PERCENT_THRESHOLD - FIVE_PERCENT_THRESHOLD)) * 100)}%` }}
-                                                ></div>
-                                            </div>
-                                            <div className="text-[10px] sm:text-xs text-green-700 mt-1">
-                                                Вы набрали {subtotal.toLocaleString('ru-RU')} ₽ из {TEN_PERCENT_THRESHOLD.toLocaleString('ru-RU')} ₽
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
                                 {hasGift && (
                                     <div className="flex justify-between text-purple-600 text-sm sm:text-base">
                                         <span>🎁 Подарок:</span>
@@ -557,17 +507,10 @@ export default function CartPageClient() {
                                     </div>
                                 )}
 
-                                {discount > 0 && (
-                                    <div className="flex justify-between text-green-600 text-sm sm:text-base">
-                                        <span>Скидка {discountPercent}%:</span>
-                                        <span className="font-medium">-{discount.toLocaleString('ru-RU')} ₽</span>
-                                    </div>
-                                )}
-
                                 <div className="border-t pt-3 sm:pt-4">
                                     <div className="flex justify-between font-semibold text-base sm:text-lg">
                                         <span>Итого товары:</span>
-                                        <span>{(subtotal - discount).toLocaleString('ru-RU')} ₽</span>
+                                        <span>{subtotal.toLocaleString('ru-RU')} ₽</span>
                                     </div>
                                 </div>
                             </CardContent>
@@ -807,13 +750,6 @@ export default function CartPageClient() {
                                     <div className="flex justify-between text-purple-600 text-sm sm:text-base">
                                         <span>🎁 Подарок:</span>
                                         <span className="font-medium">Включен</span>
-                                    </div>
-                                )}
-
-                                {discount > 0 && (
-                                    <div className="flex justify-between text-green-600 text-sm sm:text-base">
-                                        <span>Скидка {discountPercent}%:</span>
-                                        <span className="font-medium">-{discount.toLocaleString('ru-RU')} ₽</span>
                                     </div>
                                 )}
 

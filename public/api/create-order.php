@@ -22,6 +22,16 @@ if (!is_array($items) || count($items) === 0) {
     json_out(['error' => 'items required'], 400);
 }
 
+// На время отмены скидок пересчитываем сумму даже для старых версий сайта.
+$subtotal = 0;
+foreach ($items as $it) {
+    $qty = (int) (isset($it['quantity']) ? $it['quantity'] : 1);
+    $price = (int) (isset($it['price_at_time']) ? $it['price_at_time'] : 0);
+    $subtotal += $qty * $price;
+}
+$in['discount_amount'] = 0;
+$in['total_amount'] = $subtotal + (int) (isset($in['delivery_cost']) ? $in['delivery_cost'] : 0);
+
 $pdo = db_connect($cfg);
 
 $orderId = uuidv4();
@@ -131,14 +141,7 @@ function build_order_message($o, $orderId, $items)
     }
     $itemsText = implode("\n", $lines);
 
-    $discountInfo = '';
-    if ($subtotal >= 105000) {
-        $discountInfo = "\n🎁 <b>Бонусы:</b> 10% скидка + подарок включены";
-    } elseif ($subtotal >= 85000) {
-        $discountInfo = "\n🎁 <b>Бонусы:</b> 5% скидка + подарок включены";
-    } elseif ($subtotal >= 40000) {
-        $discountInfo = "\n🎁 <b>Бонусы:</b> подарок включен";
-    }
+    $giftInfo = $subtotal >= 40000 ? "\n🎁 <b>Бонусы:</b> подарок включен" : '';
 
     $time = (new DateTime('now', new DateTimeZone('Europe/Moscow')))->format('d.m.Y, H:i:s');
 
@@ -146,7 +149,7 @@ function build_order_message($o, $orderId, $items)
         . '🆔 Заказ: #' . $shortId . "\n"
         . '👤 Клиент: ' . h($o['customer_name']) . $contact . "\n\n"
         . "🛒 <b>Товары:</b>\n" . $itemsText . "\n"
-        . $delivery . $dist . $discountInfo . $comment . $prof . "\n\n"
+        . $delivery . $dist . $giftInfo . $comment . $prof . "\n\n"
         . '💰 <b>Итого: ' . rub(isset($o['total_amount']) ? $o['total_amount'] : 0) . " ₽</b>\n\n"
         . '⏰ Время: ' . $time;
 
