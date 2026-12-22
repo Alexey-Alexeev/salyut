@@ -107,9 +107,9 @@ export default async function HomePage() {
 
       <QuizSection />
 
-      <CategoriesSection categories={categoriesData} />
-
       <PopularProductsSection products={popularProducts} />
+
+      <CategoriesSection categories={categoriesData} />
 
       <EventCollectionsSection eventCounts={eventCounts} />
 

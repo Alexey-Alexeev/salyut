@@ -348,9 +348,9 @@ export default async function CityPage({ params }: CityPageProps) {
 
             <QuizSection />
 
-            <CategoriesSection categories={categoriesData} />
-
             <PopularProductsSection products={popularProducts} />
+
+            <CategoriesSection categories={categoriesData} />
 
             <EventCollectionsSection eventCounts={eventCounts} />
 
