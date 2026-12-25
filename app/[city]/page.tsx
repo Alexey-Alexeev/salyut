@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { HeroSection } from '@/components/sections/hero-section';
+import { CatalogContactNotice } from '@/components/sections/catalog-contact-notice';
 import { DeliverySection } from '@/components/sections/delivery-section';
 import { DiscountSection } from '@/components/sections/discount-section';
 import { CategoriesSection } from '@/components/sections/categories-section';
@@ -341,6 +342,8 @@ export default async function CityPage({ params }: CityPageProps) {
         <div className="space-y-8">
             {/* Hero Section с названием города */}
             <HeroSection cityName={cityData.nameLocative} />
+
+            <CatalogContactNotice className="container mx-auto px-4" />
 
             <DeliverySection />
 

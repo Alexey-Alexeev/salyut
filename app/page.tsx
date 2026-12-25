@@ -2,6 +2,7 @@ import { getVisibleCategories, getPopularProducts, getVideoReviews, getEventCoun
 import { ConsultationCTA } from '@/components/consultation-cta';
 import { Metadata } from 'next';
 import { HeroSection } from '@/components/sections/hero-section';
+import { CatalogContactNotice } from '@/components/sections/catalog-contact-notice';
 import { DeliverySection } from '@/components/sections/delivery-section';
 import { DiscountSection } from '@/components/sections/discount-section';
 import { CategoriesSection } from '@/components/sections/categories-section';
@@ -100,6 +101,8 @@ export default async function HomePage() {
       {/* Preload критических изображений */}
       
       <HeroSection />
+
+      <CatalogContactNotice className="container mx-auto px-4" />
 
       <DeliverySection />
 

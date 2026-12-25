@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { ActiveFilters } from '@/components/catalog/active-filters';
 import { CatalogSearch } from '@/components/catalog/catalog-search';
+import { CatalogContactNotice } from '@/components/sections/catalog-contact-notice';
 import { CatalogDesktopFilters } from '@/components/catalog/catalog-desktop-filters';
 import { CatalogMobileFilters } from '@/components/catalog/catalog-mobile-filters';
 import { ViewModeControls } from '@/components/catalog/view-mode-controls';
@@ -327,7 +328,8 @@ export function CatalogClient({ initialData, searchParams }: CatalogClientProps)
             <div className="mb-6">
                 <Breadcrumb items={[{ label: 'Каталог товаров' }]} />
             </div>
-            
+
+            <CatalogContactNotice className="mb-6" />
 
             {/* Поиск */}
             <CatalogSearch
