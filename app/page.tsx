@@ -102,8 +102,6 @@ export default async function HomePage() {
       
       <HeroSection />
 
-      <CatalogContactNotice className="container mx-auto px-4" />
-
       <DeliverySection />
 
       <DiscountSection />
@@ -113,6 +111,8 @@ export default async function HomePage() {
       <PopularProductsSection products={popularProducts} />
 
       <CategoriesSection categories={categoriesData} />
+
+      <CatalogContactNotice className="container mx-auto px-4" />
 
       <EventCollectionsSection eventCounts={eventCounts} />
 
